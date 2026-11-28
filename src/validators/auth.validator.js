@@ -24,4 +24,16 @@ const registerRules = [
 
 const confirmEmailRules = [body('token').trim().notEmpty().withMessage('token is required')];
 
-module.exports = { loginRules, registerRules, confirmEmailRules };
+const forgotPasswordRules = [
+  body('userNameOrEmail').trim().notEmpty().withMessage('userNameOrEmail is required'),
+];
+
+const resetPasswordRules = [
+  body('token').trim().notEmpty().withMessage('token is required'),
+  body('password').notEmpty().withMessage('password is required').bail().isLength({ min: 6 }).withMessage('password must have at least 6 characters'),
+  body('confirmPassword')
+    .notEmpty().withMessage('confirmPassword is required').bail()
+    .custom((value, { req }) => value === req.body.password).withMessage('confirmPassword must match password'),
+];
+
+module.exports = { loginRules, registerRules, confirmEmailRules, forgotPasswordRules, resetPasswordRules }

@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const upload = require('../middlewares/upload');
 const validate = require('../middlewares/validate');
-const { loginRules, registerRules, confirmEmailRules } = require('../validators/auth.validator');
+const { loginRules, registerRules, confirmEmailRules, forgotPasswordRules, resetPasswordRules } = require('../validators/auth.validator');
 const ctrl = require('../controllers/auth.controller');
 
 /**
@@ -130,5 +130,57 @@ router.post('/register-delivery', upload('profiles').single('profileImage'), reg
  *         description: Token no encontrado
  */
 router.post('/confirm-email', confirmEmailRules, validate, ctrl.confirmEmail);
+
+/**
+ * @openapi
+ * /api/auth/forgot-password:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Solicita la recuperación de contraseña con userName o email
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [userNameOrEmail]
+ *             properties:
+ *               userNameOrEmail:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Si el usuario existe, se envía un correo con el token
+ *       400:
+ *         description: Falta userNameOrEmail
+ */
+router.post('/forgot-password', forgotPasswordRules, validate, ctrl.forgotPassword);
+
+/**
+ * @openapi
+ * /api/auth/reset-password:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Establece una nueva contraseña con el token enviado por correo (un solo uso)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token, password, confirmPassword]
+ *             properties:
+ *               token:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Contraseña actualizada
+ *       400:
+ *         description: Datos inválidos, contraseñas distintas, o token inválido, expirado o ya usado
+ */
+router.post('/reset-password', resetPasswordRules, validate, ctrl.resetPassword);
 
 module.exports = router;
