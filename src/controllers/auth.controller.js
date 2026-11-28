@@ -8,7 +8,7 @@ const { ROLES } = require('../utils/constants');
 const { jwtSecret, jwtExpiresIn } = require('../config/env');
 const { filePath } = require('../middlewares/upload');
 const { createToken, consumeToken } = require('../services/token.service');
-const { sendActivationEmail } = require('../services/mail.service');
+const { sendActivationEmail, sendResetPasswordEmail } = require('../services/mail.service');
 
 const removeFile = (file) => {
   if (file) fs.unlink(file.path, () => {});
@@ -91,9 +91,43 @@ const confirmEmail = async (req, res) => {
   res.json({ message: 'Account activated' });
 };
 
+// POST /api/auth/forgot-password
+// Siempre responde 200 con el mismo mensaje: así no se revela qué usuarios existen.
+const forgotPassword = async (req, res) => {
+  const id = req.body.userNameOrEmail.trim().toLowerCase();
+  const user = await User.findOne({ $or: [{ userName: id }, { email: id }] });
+
+  if (user) {
+    try {
+      const token = await createToken(user.id, 'reset', 60); // vale 1 hora
+      await sendResetPasswordEmail(user.email, user.firstName, token);
+    } catch (err) {
+      console.error('No se pudo enviar el correo de recuperación:', err.message);
+    }
+  }
+  res.json({ message: 'If the user exists, a recovery email has been sent' });
+};
+
+// POST /api/auth/reset-password
+const resetPassword = async (req, res) => {
+  let doc;
+  try {
+    doc = await consumeToken(req.body.token, 'reset');
+  } catch (err) {
+    // El PDF solo contempla 200 y 400 aquí, así que "no existe" también es 400
+    if (err.status === 404) throw new AppError(400, 'Invalid or expired token');
+    throw err;
+  }
+
+  await User.findByIdAndUpdate(doc.user, { password: await bcrypt.hash(req.body.password, 10) });
+  res.json({ message: 'Password updated' });
+};
+
 module.exports = {
   login,
   registerClient: registerAs(ROLES.CLIENT),
   registerDelivery: registerAs(ROLES.DELIVERY),
   confirmEmail,
+  forgotPassword,
+  resetPassword,
 };
