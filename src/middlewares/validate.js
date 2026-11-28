@@ -1,8 +1,11 @@
+const fs = require('fs');
 const { validationResult } = require('express-validator');
 
 module.exports = (req, res, next) => {
   const errors = validationResult(req);
   if (errors.isEmpty()) return next();
+
+  if (req.file) fs.unlink(req.file.path, () => {});
 
   res.status(400).json({
     message: 'Validation failed',
