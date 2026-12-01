@@ -13,6 +13,14 @@ module.exports = swaggerJsdoc({
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       },
+      // Parámetros comunes de todos los listados: $ref: '#/components/parameters/Page'
+      parameters: {
+        Page: { in: 'query', name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } },
+        PageSize: { in: 'query', name: 'pageSize', schema: { type: 'integer', minimum: 1, maximum: 100, default: 10 } },
+        Search: { in: 'query', name: 'search', schema: { type: 'string' }, description: 'Texto a buscar' },
+        SortBy: { in: 'query', name: 'sortBy', schema: { type: 'string' }, description: 'Campo por el que se ordena' },
+        SortDirection: { in: 'query', name: 'sortDirection', schema: { type: 'string', enum: ['asc', 'desc'] } },
+      },
     },
   },
   // Cada archivo de rutas documenta sus endpoints con comentarios @openapi
