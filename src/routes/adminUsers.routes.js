@@ -74,6 +74,45 @@ router.get('/deliveries', v.listRules, validate, ctrl.getDeliveries);
 
 /**
  * @openapi
+ * /api/admin/users/commerces:
+ *   get:
+ *     tags: [Admin Users]
+ *     summary: Lista paginada de comercios (nombre, logo, pedidos, teléfono, horario, correo y estado). Para activar o inactivar usa el userId en PATCH /api/admin/users/{id}/status
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/Page'
+ *       - $ref: '#/components/parameters/PageSize'
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Busca por nombre, teléfono o correo
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [name, phone, openingTime, closingTime, createdAt]
+ *       - $ref: '#/components/parameters/SortDirection'
+ *       - in: query
+ *         name: isActive
+ *         schema:
+ *           type: string
+ *           enum: ['true', 'false']
+ *     responses:
+ *       200:
+ *         description: Listado paginado
+ *       400:
+ *         description: Parámetros inválidos
+ *       401:
+ *         description: Sin token o token inválido
+ *       403:
+ *         description: Solo Admin
+ */
+router.get('/commerces', v.listRules, validate, ctrl.getCommerces);
+
+/**
+ * @openapi
  * /api/admin/users/admins:
  *   get:
  *     tags: [Admin Users]

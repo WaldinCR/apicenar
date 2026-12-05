@@ -6,10 +6,12 @@ const { ROLES } = require('../utils/constants');
 const { parseListQuery, buildSearch, paginatedResponse } = require('../utils/paginate');
 const { createToken } = require('../services/token.service');
 const { sendActivationEmail } = require('../services/mail.service');
+const Commerce = require('../models/Commerce');
 
 // Campos del modelo Order (de Perla) que apuntan al cliente y al delivery.
 // ACORDAR con Perla estos nombres y el estado 'Completed'; si usa otros, se cambian aquí.
-const ORDER_FIELDS = { client: 'client', delivery: 'delivery' };
+// "commerce" debe guardar el _id del documento Commerce (no el del User).
+const ORDER_FIELDS = { client: 'client', delivery: 'delivery', commerce: 'commerce' };
 
 // El modelo Order lo crea Perla. Mientras no exista, las cantidades salen en 0.
 const getOrderModel = () => {
@@ -155,4 +157,44 @@ const updateStatus = async (req, res) => {
   res.json({ id: target.id, userName: target.userName, role: target.role.name, isActive: target.isActive });
 };
 
-module.exports = { getClients, getDeliveries, getAdmins, createAdmin, updateAdmin, updateStatus };
+// GET /api/admin/users/commerces
+// El estado (isActive) y el correo viven en el User del comercio; el filtro y la búsqueda los cruzan.
+const getCommerces = async (req, res) => {
+  const role = await Role.findOne({ name: ROLES.COMMERCE });
+  if (!role) throw new AppError(500, 'Roles not found. Run: npm run seed');
+  const q = parseListQuery(req.query, { allowedSort: ['name', 'phone', 'openingTime', 'closingTime', 'createdAt'] });
+
+  const and = [];
+  if (req.query.isActive !== undefined) {
+    const ids = await User.distinct('_id', { role: role._id, isActive: req.query.isActive === 'true' });
+    and.push({ user: { $in: ids } });
+  }
+  if (q.search) {
+    const userIds = await User.distinct('_id', { role: role._id, ...buildSearch(q.search, ['email']) });
+    and.push({ $or: [...buildSearch(q.search, ['name', 'phone']).$or, { user: { $in: userIds } }] });
+  }
+  const filter = and.length ? { $and: and } : {};
+
+  const [commerces, total] = await Promise.all([
+    Commerce.find(filter).populate('user').sort(q.sort).skip(q.skip).limit(q.limit),
+    Commerce.countDocuments(filter),
+  ]);
+  const counts = await countOrders(ORDER_FIELDS.commerce, commerces.map((c) => c._id));
+
+  const items = commerces.map((c) => ({
+    id: c.id, // id del Commerce
+    userId: c.user ? c.user.id : null, // id que se usa en PATCH /api/admin/users/{id}/status
+    name: c.name,
+    logo: c.logo,
+    ordersCount: counts[c.id] || 0,
+    phone: c.phone,
+    openingTime: c.openingTime,
+    closingTime: c.closingTime,
+    email: c.user ? c.user.email : null,
+    isActive: c.user ? c.user.isActive : null,
+    commerceTypeId: c.commerceType,
+  }));
+  res.json(paginatedResponse(items, total, q));
+};
+
+module.exports = { getClients, getDeliveries, getCommerces, getAdmins, createAdmin, updateAdmin, updateStatus };
