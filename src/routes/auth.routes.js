@@ -3,6 +3,8 @@ const upload = require('../middlewares/upload');
 const validate = require('../middlewares/validate');
 const { loginRules, registerRules, confirmEmailRules, forgotPasswordRules, resetPasswordRules } = require('../validators/auth.validator');
 const ctrl = require('../controllers/auth.controller');
+const { registerCommerceRules } = require('../validators/commerceAuth.validator');
+const commerceAuth = require('../controllers/commerceAuth.controller');
 
 /**
  * @openapi
@@ -182,5 +184,54 @@ router.post('/forgot-password', forgotPasswordRules, validate, ctrl.forgotPasswo
  *         description: Datos inválidos, contraseñas distintas, o token inválido, expirado o ya usado
  */
 router.post('/reset-password', resetPasswordRules, validate, ctrl.resetPassword);
+/**
+ * @openapi
+ * /api/auth/register-commerce:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Registra un usuario con rol Commerce y su perfil de comercio (queda inactivo y recibe un correo de activación)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [userName, email, password, confirmPassword, name, phone, openingTime, closingTime, commerceTypeId, logo]
+ *             properties:
+ *               userName:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *               phone:
+ *                 type: string
+ *               openingTime:
+ *                 type: string
+ *                 example: "08:00"
+ *               closingTime:
+ *                 type: string
+ *                 example: "22:00"
+ *               commerceTypeId:
+ *                 type: string
+ *               logo:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       201:
+ *         description: Comercio creado
+ *       400:
+ *         description: Datos inválidos o commerceTypeId inexistente
+ *       409:
+ *         description: userName o email ya existen
+ */
+router.post('/register-commerce', upload('logos').single('logo'), registerCommerceRules, validate, commerceAuth.registerCommerce);
+
 
 module.exports = router;
