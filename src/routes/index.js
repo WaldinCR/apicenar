@@ -8,7 +8,11 @@ router.use('/account', require('./account.routes'));      // Yailyn
 router.use('/admin/users', require('./adminUsers.routes')); // Yailyn
 
 
-// router.use('/addresses', require('./address.routes'));   // Perla
+router.use('/commerce-types', require('./commerceType.routes')); // Perla
+router.use('/addresses', require('./address.routes'));           // Perla
+router.use('/favorites', require('./favorite.routes'));          // Perla
+router.use('/commerce', require('./commerce.routes'));           // Perla
+router.use('/orders', require('./orderClient.routes'));          // Perla (Luis agrega aqui sus rutas de /orders con otro archivo)
 // router.use('/categories', require('./category.routes')); // Luis
 
 module.exports = router;
