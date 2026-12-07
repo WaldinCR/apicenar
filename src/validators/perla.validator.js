@@ -47,6 +47,7 @@ const favoriteListRules = [
   ...listBase,
   query('sortBy').optional().isIn(['createdAt']).withMessage('sortBy must be createdAt'),
 ];
+const favoriteAddRules = [body('commerceId').isMongoId().withMessage('commerceId is not valid')];
 const favoriteCommerceRules = [idParam('commerceId')];
 
 // ---------- Comercios y catalogo ----------
@@ -69,6 +70,7 @@ const myOrdersRules = [
   query('status').optional().isIn(Object.values(ORDER_STATUSES)).withMessage('status must be Pending, InProgress or Completed'),
   query('sortBy').optional().isIn(['createdAt', 'total']).withMessage('sortBy must be createdAt or total'),
 ];
+const orderIdRules = [idParam('id')];
 
 module.exports = {
   commerceTypeListRules,
@@ -80,9 +82,11 @@ module.exports = {
   addressUpdateRules,
   addressIdRules,
   favoriteListRules,
+  favoriteAddRules,
   favoriteCommerceRules,
   commerceListRules,
   commerceCatalogRules,
   orderCreateRules,
   myOrdersRules,
+  orderIdRules,
 };

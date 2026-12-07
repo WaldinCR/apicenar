@@ -20,9 +20,13 @@ const image = upload('products').single('image');
  *     parameters:
  *       - $ref: '#/components/parameters/Page'
  *       - $ref: '#/components/parameters/PageSize'
+ *       - $ref: '#/components/parameters/Search'
  *       - in: query
  *         name: categoryId
  *         schema: { type: string }
+ *       - in: query
+ *         name: sortBy
+ *         schema: { type: string, enum: [name, price, createdAt] }
  *       - $ref: '#/components/parameters/SortDirection'
  *     responses:
  *       200: { description: Listado paginado }
@@ -70,7 +74,7 @@ router.post('/', ...commerceOnly, image, v.productCreateRules, validate, ctrl.cr
  *       403: { description: Solo Commerce }
  *   put:
  *     tags: [Products]
- *     summary: Actualiza un producto (imagen opcional: si no se envia se conserva)
+ *     summary: "Actualiza un producto (imagen opcional: si no se envia se conserva)"
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string } }

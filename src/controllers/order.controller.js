@@ -1,4 +1,5 @@
 const Order = require('../models/Order');
+const AppError = require('../utils/AppError');
 const { parseListQuery, paginatedResponse } = require('../utils/paginate');
 const { createOrder } = require('../services/order.service');
 
@@ -17,6 +18,7 @@ const view = (o) => ({
   productsCount: o.items.reduce((n, l) => n + l.quantity, 0),
   subtotal: o.subtotal,
   itbis: o.itbis,
+  itbisPercentage: o.itbis,
   itbisAmount: o.itbisAmount,
   total: o.total,
   createdAt: o.createdAt,
@@ -45,4 +47,11 @@ const myOrders = async (req, res) => {
   res.json(paginatedResponse(orders.map(view), total, q));
 };
 
-module.exports = { create, myOrders };
+// GET /api/orders/my-orders/:id
+const myOrderDetail = async (req, res) => {
+  const order = await Order.findOne({ _id: req.params.id, client: req.user.id }).populate('commerce', 'name logo');
+  if (!order) throw new AppError(404, 'Order not found');
+  res.json(view(order));
+};
+
+module.exports = { create, myOrders, myOrderDetail };

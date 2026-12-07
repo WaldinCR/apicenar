@@ -90,4 +90,32 @@ router.post('/', ...clientOnly, v.orderCreateRules, validate, ctrl.create);
  */
 router.get('/my-orders', ...clientOnly, v.myOrdersRules, validate, ctrl.myOrders);
 
+/**
+ * @openapi
+ * /api/orders/my-orders/{id}:
+ *   get:
+ *     tags: [Orders - Client]
+ *     summary: Detalle de un pedido del cliente autenticado
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Detalle del pedido (comercio, estado, fecha, productos y total)
+ *       400:
+ *         description: id inválido
+ *       401:
+ *         description: Sin token o token inválido
+ *       403:
+ *         description: Solo Client
+ *       404:
+ *         description: Pedido no encontrado
+ */
+router.get('/my-orders/:id', ...clientOnly, v.orderIdRules, validate, ctrl.myOrderDetail);
+
 module.exports = router;
