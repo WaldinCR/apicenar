@@ -13,6 +13,9 @@ router.use('/addresses', require('./address.routes'));           // Perla
 router.use('/favorites', require('./favorite.routes'));          // Perla
 router.use('/commerce', require('./commerce.routes'));           // Perla
 router.use('/orders', require('./orderClient.routes'));          // Perla (Luis agrega aqui sus rutas de /orders con otro archivo)
+
+router.use('/orders', require('./orderOps.routes'));              // Luis
+router.use('/configurations', require('./configuration.routes')); // Luis
 // router.use('/categories', require('./category.routes')); // Luis
 
 module.exports = router;

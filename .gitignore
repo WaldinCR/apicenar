@@ -6,4 +6,4 @@ uploads/*
 .DS_Store
 *.log
 generateToken.js
-probarTokens.js
+probarTokens.js.env
