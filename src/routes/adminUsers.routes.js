@@ -109,7 +109,7 @@ router.get('/deliveries', v.listRules, validate, ctrl.getDeliveries);
  *       403:
  *         description: Solo Admin
  */
-router.get('/commerces', v.listRules, validate, ctrl.getCommerces);
+router.get('/commerces', v.commerceListRules, validate, ctrl.getCommerces);
 
 /**
  * @openapi

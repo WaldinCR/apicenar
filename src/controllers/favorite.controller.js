@@ -34,9 +34,9 @@ const list = async (req, res) => {
   res.json(paginatedResponse(items, total, q));
 };
 
-// POST /api/favorites/:commerceId
+// POST /api/favorites
 const add = async (req, res) => {
-  const commerce = await Commerce.findById(req.params.commerceId).lean();
+  const commerce = await Commerce.findById(req.body.commerceId).lean();
   if (!commerce) throw new AppError(404, 'Commerce not found');
   if (!(await findActiveCommerce(commerce._id))) throw new AppError(400, 'Commerce is not active');
 

@@ -18,6 +18,10 @@ const commerceOnly = [verifyToken, authorizeRoles(ROLES.COMMERCE)];
  *     parameters:
  *       - $ref: '#/components/parameters/Page'
  *       - $ref: '#/components/parameters/PageSize'
+ *       - $ref: '#/components/parameters/Search'
+ *       - in: query
+ *         name: sortBy
+ *         schema: { type: string, enum: [name, createdAt] }
  *       - $ref: '#/components/parameters/SortDirection'
  *     responses:
  *       200: { description: Listado paginado }

@@ -40,18 +40,22 @@ router.get('/', v.favoriteListRules, validate, ctrl.list);
 
 /**
  * @openapi
- * /api/favorites/{commerceId}:
+ * /api/favorites:
  *   post:
  *     tags: [Favorites]
  *     summary: Agrega un comercio activo a mis favoritos
  *     security:
  *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: commerceId
- *         required: true
- *         schema:
- *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [commerceId]
+ *             properties:
+ *               commerceId:
+ *                 type: string
  *     responses:
  *       201:
  *         description: Agregado
@@ -66,7 +70,7 @@ router.get('/', v.favoriteListRules, validate, ctrl.list);
  *       409:
  *         description: Ya está en favoritos
  */
-router.post('/:commerceId', v.favoriteCommerceRules, validate, ctrl.add);
+router.post('/', v.favoriteAddRules, validate, ctrl.add);
 
 /**
  * @openapi

@@ -22,6 +22,9 @@ const deliveryOnly = [verifyToken, authorizeRoles(ROLES.DELIVERY)];
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [Pending, InProgress, Completed] }
+ *       - in: query
+ *         name: sortBy
+ *         schema: { type: string, enum: [createdAt, total] }
  *       - $ref: '#/components/parameters/SortDirection'
  *     responses:
  *       200: { description: Listado paginado }
@@ -79,6 +82,9 @@ router.patch('/:id/assign-delivery', ...commerceOnly, v.orderIdRules, validate, 
  *       - in: query
  *         name: status
  *         schema: { type: string, enum: [Pending, InProgress, Completed] }
+ *       - in: query
+ *         name: sortBy
+ *         schema: { type: string, enum: [createdAt, total] }
  *       - $ref: '#/components/parameters/SortDirection'
  *     responses:
  *       200: { description: Listado paginado }
