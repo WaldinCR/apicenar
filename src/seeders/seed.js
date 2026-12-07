@@ -42,7 +42,6 @@ const seed = async () => {
     console.log(`Admin por defecto creado: ${admin.userName} / ${admin.password}`);
   }
 
-  // Aquí luego se agrega la configuración ITBIS (modelo de Luis)
     // 3) Configuración ITBIS (no pisa el valor si un admin ya lo cambió)
     await Configuration.findOneAndUpdate(
       { key: 'ITBIS' },
