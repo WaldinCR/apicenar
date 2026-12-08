@@ -4,7 +4,7 @@ const authorizeRoles = require('../middlewares/authorizeRoles');
 const validate = require('../middlewares/validate');
 const upload = require('../middlewares/upload');
 const { ROLES } = require('../utils/constants');
-const v = require('../validators/perla.validator');
+const v = require('../validators/commerceType.validator');
 const ctrl = require('../controllers/commerceType.controller');
 
 const uploadIcon = upload('commerce-types').single('icon');
