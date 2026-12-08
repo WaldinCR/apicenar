@@ -3,7 +3,7 @@ const verifyToken = require('../middlewares/verifyToken');
 const authorizeRoles = require('../middlewares/authorizeRoles');
 const validate = require('../middlewares/validate');
 const { ROLES } = require('../utils/constants');
-const v = require('../validators/perla.validator');
+const v = require('../validators/favorite.validator');
 const ctrl = require('../controllers/favorite.controller');
 
 router.use(verifyToken, authorizeRoles(ROLES.CLIENT));
