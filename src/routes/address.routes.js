@@ -3,7 +3,7 @@ const verifyToken = require('../middlewares/verifyToken');
 const authorizeRoles = require('../middlewares/authorizeRoles');
 const validate = require('../middlewares/validate');
 const { ROLES } = require('../utils/constants');
-const v = require('../validators/perla.validator');
+const v = require('../validators/address.validator');
 const ctrl = require('../controllers/address.controller');
 
 // Todo es solo para Client y solo sobre sus propias direcciones
