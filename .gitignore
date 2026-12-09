@@ -5,3 +5,6 @@ uploads/*
 !uploads/.gitkeep
 .DS_Store
 *.log
+generateToken.js
+probarTokens.js.env
+probarTokens.js
