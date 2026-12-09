@@ -3,7 +3,7 @@ const verifyToken = require('../middlewares/verifyToken');
 const authorizeRoles = require('../middlewares/authorizeRoles');
 const validate = require('../middlewares/validate');
 const { ROLES } = require('../utils/constants');
-const v = require('../validators/luis.validator');
+const v = require('../validators/orderConfig.validator');
 const ctrl = require('../controllers/orderOps.controller');
 
 const commerceOnly = [verifyToken, authorizeRoles(ROLES.COMMERCE)];
