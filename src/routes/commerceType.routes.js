@@ -72,7 +72,7 @@ router.get('/', verifyToken, authorizeRoles(ROLES.ADMIN, ROLES.CLIENT), v.commer
  *       404:
  *         description: No existe
  */
-router.get('/:id', ...adminOnly, v.commerceTypeIdRules, validate, ctrl.getOne);
+router.get('/:id', verifyToken, authorizeRoles(ROLES.ADMIN, ROLES.CLIENT), v.commerceTypeIdRules, validate, ctrl.getOne);
 
 /**
  * @openapi

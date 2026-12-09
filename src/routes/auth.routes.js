@@ -5,6 +5,12 @@ const { loginRules, registerRules, confirmEmailRules, forgotPasswordRules, reset
 const ctrl = require('../controllers/auth.controller');
 const { registerCommerceRules } = require('../validators/commerceAuth.validator');
 const commerceAuth = require('../controllers/commerceAuth.controller');
+const createRateLimit = require('../middlewares/rateLimit');
+
+// Límite de intentos por IP: 10 logins FALLIDOS cada 15 minutos y 30 registros/recuperaciones por hora
+const tooManyAttempts = (_req, res) => res.status(429).json({ message: 'Too many attempts. Try again later' });
+const loginLimit = createRateLimit({ windowMs: 15 * 60 * 1000, max: 10, onLimit: tooManyAttempts, isSuccess: (_req, res) => res.statusCode < 400 });
+const accountLimit = createRateLimit({ windowMs: 60 * 60 * 1000, max: 30, onLimit: tooManyAttempts });
 
 /**
  * @openapi
@@ -61,7 +67,7 @@ const commerceAuth = require('../controllers/commerceAuth.controller');
  *       401:
  *         description: Credenciales inválidas o cuenta inactiva
  */
-router.post('/login', loginRules, validate, ctrl.login);
+router.post('/login', loginLimit, loginRules, validate, ctrl.login);
 
 /**
  * @openapi
@@ -83,7 +89,7 @@ router.post('/login', loginRules, validate, ctrl.login);
  *       409:
  *         description: userName o email ya existen
  */
-router.post('/register-client', upload('profiles').single('profileImage'), registerRules, validate, ctrl.registerClient);
+router.post('/register-client', accountLimit, upload('profiles').single('profileImage'), registerRules, validate, ctrl.registerClient);
 
 /**
  * @openapi
@@ -105,7 +111,7 @@ router.post('/register-client', upload('profiles').single('profileImage'), regis
  *       409:
  *         description: userName o email ya existen
  */
-router.post('/register-delivery', upload('profiles').single('profileImage'), registerRules, validate, ctrl.registerDelivery);
+router.post('/register-delivery', accountLimit, upload('profiles').single('profileImage'), registerRules, validate, ctrl.registerDelivery);
 
 /**
  * @openapi
@@ -131,7 +137,7 @@ router.post('/register-delivery', upload('profiles').single('profileImage'), reg
  *       404:
  *         description: Token no encontrado
  */
-router.post('/confirm-email', confirmEmailRules, validate, ctrl.confirmEmail);
+router.post('/confirm-email', accountLimit, confirmEmailRules, validate, ctrl.confirmEmail);
 
 /**
  * @openapi
@@ -155,7 +161,7 @@ router.post('/confirm-email', confirmEmailRules, validate, ctrl.confirmEmail);
  *       400:
  *         description: Falta userNameOrEmail
  */
-router.post('/forgot-password', forgotPasswordRules, validate, ctrl.forgotPassword);
+router.post('/forgot-password', accountLimit, forgotPasswordRules, validate, ctrl.forgotPassword);
 
 /**
  * @openapi
@@ -183,7 +189,7 @@ router.post('/forgot-password', forgotPasswordRules, validate, ctrl.forgotPasswo
  *       400:
  *         description: Datos inválidos, contraseñas distintas, o token inválido, expirado o ya usado
  */
-router.post('/reset-password', resetPasswordRules, validate, ctrl.resetPassword);
+router.post('/reset-password', accountLimit, resetPasswordRules, validate, ctrl.resetPassword);
 /**
  * @openapi
  * /api/auth/register-commerce:
@@ -231,7 +237,7 @@ router.post('/reset-password', resetPasswordRules, validate, ctrl.resetPassword)
  *       409:
  *         description: userName o email ya existen
  */
-router.post('/register-commerce', upload('logos').single('logo'), registerCommerceRules, validate, commerceAuth.registerCommerce);
+router.post('/register-commerce', accountLimit, upload('logos').single('logo'), registerCommerceRules, validate, commerceAuth.registerCommerce);
 
 
 module.exports = router;

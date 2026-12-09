@@ -4,8 +4,14 @@ const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const errorHandler = require('./middlewares/errorHandler');
+const securityHeaders = require('./middlewares/securityHeaders');
 
 const app = express();
+
+// Railway pone un proxy delante: así req.ip es la IP real del cliente (la usa el límite de intentos)
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(securityHeaders);
 
 app.use(cors());
 app.use(express.json());
